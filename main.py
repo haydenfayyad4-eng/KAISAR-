@@ -8,6 +8,8 @@ FAIL_OTAK = "belajar.json"
 FAIL_CHAT_GROUP = "chat.json"
 FAIL_TOPIK_GROUP = "topik_group.json"
 FAIL_RECENTS = "recents.json"
+FAIL_KUOTA = "kuota.json"
+
 try:
     from extra_streamlit_components import CookieManager
     cookie_mgr = CookieManager()
@@ -15,8 +17,39 @@ try:
 except:
     ADA_COOKIE = False
     cookie_mgr = None
+
 ADMIN_KOD = "170511"
 ADMIN_NAMA = ["adam", "acap"]
+
+# ===== KUOTA SAMA RATA - BARU =====
+def load_kuota():
+    if not os.path.exists(FAIL_KUOTA):
+        return {"GEMINI":0, "GROQ":0, "CLOUDFLARE":0, "tarikh": str(datetime.now().date())}
+    try:
+        with open(FAIL_KUOTA, "r") as f:
+            d = json.load(f)
+            # Reset setiap hari baru
+            if d.get("tarikh") != str(datetime.now().date()):
+                return {"GEMINI":0, "GROQ":0, "CLOUDFLARE":0, "tarikh": str(datetime.now().date())}
+            return d
+    except:
+        return {"GEMINI":0, "GROQ":0, "CLOUDFLARE":0, "tarikh": str(datetime.now().date())}
+
+def tambah_kuota(nama_api):
+    k = load_kuota()
+    k[nama_api] = k.get(nama_api, 0) + 1
+    k["tarikh"] = str(datetime.now().date())
+    with open(FAIL_KUOTA, "w") as f:
+        json.dump(k, f)
+    return k
+
+def susun_api_sama_rata():
+    # Susun ikut paling sikit guna dulu - memang sama rata
+    k = load_kuota()
+    senarai = [("GEMINI", k.get("GEMINI",0)), ("GROQ", k.get("GROQ",0)), ("CLOUDFLARE", k.get("CLOUDFLARE",0))]
+    senarai.sort(key=lambda x: x[1])
+    return [x[0] for x in senarai]
+
 def load_otak():
     if not os.path.exists(FAIL_OTAK): return []
     try:
@@ -67,7 +100,7 @@ def simpan_ke_otak(q, j):
     if len(otak) > 5000: otak = otak[-5000:]
     save_otak(otak)
 
-# ===== PELUKIS SVG - HAYDEN SENDIRI =====
+# ===== PELUKIS SVG =====
 def lukis_svg(prompt):
     p = prompt.lower()
     head = '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" style="background:#FFF8E1;border-radius:16px">'
@@ -215,7 +248,7 @@ def perlu_berita(q):
     kata = ["berita", "terkini", "news", "apa jadi", "viral", "semasa", "hari ni apa", "isu semasa"]
     return any(k in ql for k in kata)
 def hayden_self_heal():
-    for fail, deflt in [(FAIL_OTAK, []), (FAIL_KOD, {}), (FAIL_CHAT_GROUP, []), (FAIL_RECENTS, {})]:
+    for fail, deflt in [(FAIL_OTAK, []), (FAIL_KOD, {}), (FAIL_CHAT_GROUP, []), (FAIL_RECENTS, {}), (FAIL_KUOTA, {"GEMINI":0,"GROQ":0,"CLOUDFLARE":0,"tarikh":str(datetime.now().date())})]:
         if not os.path.exists(fail):
             with open(fail, "w", encoding="utf-8") as f: json.dump(deflt, f)
         else:
@@ -333,7 +366,6 @@ def padam_cookie():
     try:
         cookie_mgr.delete("hayden_nama"); cookie_mgr.delete("hayden_umur"); cookie_mgr.delete("hayden_jenis")
     except: pass
-# ===== PAPAR MSG - DAH BETUL, TAKDE TRUE DAH =====
 def papar_msg(msg_text):
     if isinstance(msg_text, str) and msg_text.startswith("SVG_CODE::"):
         try:
@@ -469,7 +501,7 @@ def tanya_groq(q, mode="biasa"):
         except: continue
     return None
 def tanya_cf(q, mode="biasa"):
-    if not st.session_state.is_premium or not CF_ACCOUNT or not CF_TOKEN: return None
+    if not CF_ACCOUNT or not CF_TOKEN: return None
     try:
         url=f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast"
         body={"messages":[{"role":"user","content":buat_prompt(q, mode)}]}
@@ -477,6 +509,8 @@ def tanya_cf(q, mode="biasa"):
         with urllib.request.urlopen(req, timeout=25) as res:
             d=json.loads(res.read().decode()); return d["result"]["response"]
     except: return None
+
+# ===== TANYA HAYDEN - KUOTA SAMA RATA =====
 def tanya_hayden(q, mode="biasa"):
     for cubaan in range(3):
         try:
@@ -499,23 +533,40 @@ def tanya_hayden(q, mode="biasa"):
                 if j:
                     if mode=="biasa": simpan_ke_otak(q, j)
                     return j, "WIKIPEDIA 📚"
-            keys = []
-            if st.session_state.is_premium or mode=="group":
-                if GEMINI_PREMIUM: keys.append(GEMINI_PREMIUM)
-                if GEMINI_BIASA: keys.append(GEMINI_BIASA)
-            else:
-                if GEMINI_BIASA: keys.append(GEMINI_BIASA)
-            for k in keys:
-                j = tanya_gemini(q, k, mode)
-                if j:
-                    if mode=="biasa": simpan_ke_otak(q, j)
-                    return j, "GEMINI - Dah simpan kat otak" if mode=="biasa" else "GEMINI"
-            j = tanya_groq(q, mode)
-            if j:
-                if mode=="biasa": simpan_ke_otak(q, j)
-                return j, "GROQ"
-            j = tanya_cf(q, mode)
-            if j: return j, "CLOUDFLARE"
+
+            # === KUOTA SAMA RATA START ===
+            # Ambik susunan ikut siapa paling sikit guna hari ni
+            susunan = susun_api_sama_rata()
+            # Untuk BIASA, Cloudflare tetap boleh guna, tapi kalau nak jimat, boleh skip CF untuk biasa
+            # Sekarang kita bagi semua sama rata untuk semua user
+            for api_name in susunan:
+                if api_name == "GEMINI":
+                    keys = []
+                    if st.session_state.is_premium or mode=="group":
+                        if GEMINI_PREMIUM: keys.append(GEMINI_PREMIUM)
+                        if GEMINI_BIASA: keys.append(GEMINI_BIASA)
+                    else:
+                        if GEMINI_BIASA: keys.append(GEMINI_BIASA)
+                    for k in keys:
+                        j = tanya_gemini(q, k, mode)
+                        if j:
+                            tambah_kuota("GEMINI")
+                            if mode=="biasa": simpan_ke_otak(q, j)
+                            return j, f"GEMINI ⚖️ Kuota sama rata"
+                elif api_name == "GROQ":
+                    j = tanya_groq(q, mode)
+                    if j:
+                        tambah_kuota("GROQ")
+                        if mode=="biasa": simpan_ke_otak(q, j)
+                        return j, "GROQ ⚖️ Kuota sama rata"
+                elif api_name == "CLOUDFLARE":
+                    j = tanya_cf(q, mode)
+                    if j:
+                        tambah_kuota("CLOUDFLARE")
+                        if mode=="biasa": simpan_ke_otak(q, j)
+                        return j, "CLOUDFLARE ⚖️ Kuota sama rata"
+            # === KUOTA SAMA RATA END ===
+
             if mode=="biasa":
                 j2 = cari_dalam_otak(q)
                 if j2: return j2, "OTAK HAYDEN 🧠"
@@ -524,8 +575,13 @@ def tanya_hayden(q, mode="biasa"):
             print(f"Hayden crash {cubaan+1}:", e)
             hayden_self_heal(); time.sleep(1); continue
     return "Hayden pening sikit, dia tengah betulkan diri dia. Cuba tanya lagi.", "SELF-HEAL"
+
 st.sidebar.title("Hayden AI")
 st.sidebar.write(f"Kau: {st.session_state.nama_pengguna}")
+# Papar Kuota Sama Rata kat sidebar
+kuota_now = load_kuota()
+st.sidebar.write(f"### ⚖️ Kuota Hari Ni (Sama Rata)")
+st.sidebar.write(f"GEMINI: {kuota_now.get('GEMINI',0)} | GROQ: {kuota_now.get('GROQ',0)} | CF: {kuota_now.get('CLOUDFLARE',0)}")
 st.sidebar.write("### Projects")
 st.sidebar.write("No projects")
 if st.sidebar.button("➕ Chat Baru", use_container_width=True):
@@ -558,6 +614,10 @@ if IS_ADMIN:
         st.session_state.mode_chat = "group"; st.rerun()
     if st.sidebar.button("Keluar Group Chat"):
         st.session_state.mode_chat = "biasa"; st.rerun()
+    if st.sidebar.button("Reset Kuota Hari Ni"):
+        with open(FAIL_KUOTA, "w") as f:
+            json.dump({"GEMINI":0,"GROQ":0,"CLOUDFLARE":0,"tarikh":str(datetime.now().date())}, f)
+        st.rerun()
 if st.session_state.mode_chat == "group":
     st.subheader("GROUP CHAT - Adam + Acap + Hayden")
     topik_now = load_topik_group().get("topik","")
