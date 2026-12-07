@@ -54,7 +54,6 @@ def cari_dalam_otak(q):
 def simpan_ke_otak(q, j):
     if len(q.strip()) < 2 or len(j.strip()) < 2: return
     if "API key" in j or "secrets" in j.lower(): return
-    if j.startswith("IMG_URL::"): return
     if j.startswith("SVG_CODE::"): return
     otak = load_otak()
     qb = bersih_teks(q)
@@ -68,24 +67,93 @@ def simpan_ke_otak(q, j):
     if len(otak) > 5000: otak = otak[-5000:]
     save_otak(otak)
 
-# ===== PELUKIS REALISTIK - POLLINATIONS FLUX =====
-def lukis_realistik(prompt):
-    # Bersihkan prompt - buang perkataan suruh
-    p = prompt.strip()
-    # Kalau user taip Melayu, tambah sikit supaya gambar jadi lawa
-    # Contoh: "kucing angkasawan" -> "kucing angkasawan, realistic, high quality, detailed"
-    p_enhanced = f"{p}, realistic, highly detailed, high quality, cinematic lighting, 4k"
-    seed = random.randint(1, 999999)
-    # Poster = portrait, kalau gambar biasa = square
-    if "poster" in prompt.lower():
-        w, h = 768, 1152
-    else:
-        w, h = 1024, 1024
-    url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(p_enhanced)}?width={w}&height={h}&seed={seed}&model=flux&nologo=true"
-    return url
+# ===== PELUKIS SVG - HAYDEN SENDIRI =====
+def lukis_svg(prompt):
+    p = prompt.lower()
+    head = '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" style="background:#FFF8E1;border-radius:16px">'
+    end = '</svg>'
+    if "kucing" in p or "cat" in p:
+        body = '''
+        <circle cx="150" cy="150" r="80" fill="#FFA726"/>
+        <polygon points="90,100 70,30 130,70" fill="#FFA726"/>
+        <polygon points="210,100 230,30 170,70" fill="#FFA726"/>
+        <polygon points="95,85 85,50 115,70" fill="pink"/>
+        <polygon points="205,85 215,50 185,70" fill="pink"/>
+        <circle cx="120" cy="140" r="10" fill="black"/><circle cx="180" cy="140" r="10" fill="black"/>
+        <circle cx="122" cy="138" r="3" fill="white"/><circle cx="182" cy="138" r="3" fill="white"/>
+        <ellipse cx="150" cy="170" rx="12" ry="8" fill="pink"/>
+        <path d="M140 185 Q150 200 160 185" stroke="black" fill="none" stroke-width="3"/>
+        <line x1="60" y1="160" x2="110" y2="165" stroke="black" stroke-width="2"/>
+        <line x1="60" y1="175" x2="110" y2="172" stroke="black" stroke-width="2"/>
+        <line x1="240" y1="160" x2="190" y2="165" stroke="black" stroke-width="2"/>
+        <line x1="240" y1="175" x2="190" y2="172" stroke="black" stroke-width="2"/>
+        <text x="150" y="270" text-anchor="middle" font-size="18" font-weight="bold">Kucing by Hayden</text>
+        '''
+        return head + body + end, "kucing"
+    if "rumah" in p or "house" in p:
+        body = '''
+        <rect x="70" y="130" width="160" height="110" fill="#FFCC80" stroke="#8D6E63" stroke-width="3"/>
+        <polygon points="150,40 50,130 250,130" fill="#EF5350"/>
+        <rect x="130" y="180" width="40" height="60" fill="#8D6E63"/><circle cx="145" cy="210" r="3" fill="yellow"/>
+        <rect x="90" y="150" width="35" height="35" fill="#81D4FA" stroke="#333" stroke-width="2"/>
+        <rect x="175" y="150" width="35" height="35" fill="#81D4FA" stroke="#333" stroke-width="2"/>
+        <rect x="30" y="100" width="30" height="60" fill="#BDBDBD"/>
+        <circle cx="250" cy="50" r="25" fill="#FFEB3B"/>
+        <text x="150" y="270" text-anchor="middle" font-size="18" font-weight="bold">Rumah by Hayden</text>
+        '''
+        return head + body + end, "rumah"
+    if "kereta" in p or "car" in p:
+        body = '''
+        <rect x="40" y="150" width="220" height="50" rx="20" fill="#42A5F5"/>
+        <polygon points="80,150 110,110 190,110 220,150" fill="#42A5F5"/>
+        <rect x="115" y="118" width="35" height="30" fill="#E3F2FD"/><rect x="155" y="118" width="35" height="30" fill="#E3F2FD"/>
+        <circle cx="90" cy="200" r="28" fill="black"/><circle cx="90" cy="200" r="12" fill="#BDBDBD"/>
+        <circle cx="210" cy="200" r="28" fill="black"/><circle cx="210" cy="200" r="12" fill="#BDBDBD"/>
+        <text x="150" y="270" text-anchor="middle" font-size="18" font-weight="bold">Kereta by Hayden</text>
+        '''
+        return head + body + end, "kereta"
+    if "bunga" in p or "flower" in p:
+        body = '''
+        <line x1="150" y1="240" x2="150" y2="140" stroke="green" stroke-width="6"/>
+        <ellipse cx="120" cy="200" rx="25" ry="12" fill="green"/><ellipse cx="180" cy="200" rx="25" ry="12" fill="green"/>
+        <circle cx="150" cy="100" r="18" fill="yellow"/>
+        <circle cx="150" cy="60" r="20" fill="#F06292"/><circle cx="190" cy="100" r="20" fill="#F06292"/><circle cx="150" cy="140" r="20" fill="#F06292"/><circle cx="110" cy="100" r="20" fill="#F06292"/>
+        <text x="150" y="270" text-anchor="middle" font-size="18" font-weight="bold">Bunga by Hayden</text>
+        '''
+        return head + body + end, "bunga"
+    if "anjing" in p or "dog" in p:
+        body = '''
+        <circle cx="150" cy="150" r="75" fill="#BCAAA4"/>
+        <ellipse cx="75" cy="130" rx="18" ry="35" fill="#8D6E63"/><ellipse cx="225" cy="130" rx="18" ry="35" fill="#8D6E63"/>
+        <circle cx="125" cy="140" r="10" fill="black"/><circle cx="175" cy="140" r="10" fill="black"/>
+        <ellipse cx="150" cy="175" rx="22" ry="16" fill="black"/><circle cx="150" cy="168" r="6" fill="pink"/>
+        <path d="M135 195 Q150 210 165 195" stroke="black" fill="none" stroke-width="3"/>
+        <text x="150" y="270" text-anchor="middle" font-size="18" font-weight="bold">Anjing by Hayden</text>
+        '''
+        return head + body + end, "anjing"
+    if "robot" in p:
+        body = '''
+        <rect x="90" y="60" width="120" height="90" rx="20" fill="#90CAF9" stroke="#333" stroke-width="3"/>
+        <circle cx="125" cy="100" r="12" fill="white"/><circle cx="125" cy="100" r="5" fill="black"/>
+        <circle cx="175" cy="100" r="12" fill="white"/><circle cx="175" cy="100" r="5" fill="black"/>
+        <rect x="135" y="125" width="30" height="8" rx="4" fill="#333"/>
+        <line x1="150" y1="60" x2="150" y2="35" stroke="#333" stroke-width="4"/><circle cx="150" cy="30" r="10" fill="red"/>
+        <rect x="110" y="160" width="80" height="70" rx="12" fill="#BDBDBD" stroke="#333" stroke-width="3"/>
+        <text x="150" y="270" text-anchor="middle" font-size="18" font-weight="bold">Robot by Hayden</text>
+        '''
+        return head + body + end, "robot"
+    warna = ["#FF7043","#42A5F5","#66BB6A","#AB47BC","#FFCA28","#26C6DA"]
+    c = random.choice(warna)
+    body = f'''
+    <circle cx="150" cy="140" r="80" fill="{c}"/>
+    <circle cx="120" cy="125" r="10" fill="black"/><circle cx="180" cy="125" r="10" fill="black"/>
+    <path d="M120 170 Q150 195 180 170" stroke="black" fill="none" stroke-width="4"/>
+    <text x="150" y="270" text-anchor="middle" font-size="16" font-weight="bold">Hayden Lukis: {prompt[:20]}</text>
+    '''
+    return head + body + end, "rawak"
 def perlu_lukis(q):
     ql = q.lower()
-    return any(k in ql for k in ["lukis", "lukiskan", "buat gambar", "buat poster", "poster", "gambar", "imej", "image", "draw", "lukis poster", "buat imej"])
+    return any(k in ql for k in ["lukis", "lukiskan", "buat gambar", "draw", "gambar"])
 
 # ===== WIKIPEDIA =====
 def cari_wikipedia(q):
@@ -265,17 +333,9 @@ def padam_cookie():
     try:
         cookie_mgr.delete("hayden_nama"); cookie_mgr.delete("hayden_umur"); cookie_mgr.delete("hayden_jenis")
     except: pass
-# ===== PAPAR MSG - GAMBAR REALISTIK =====
+# ===== PAPAR MSG - DAH BETUL, TAKDE TRUE DAH =====
 def papar_msg(msg_text):
-    if isinstance(msg_text, str) and msg_text.startswith("IMG_URL::"):
-        try:
-            url = msg_text.split("IMG_URL::")[1].split("||")[0]
-            teks = msg_text.split("||")[1]
-            st.image(url, use_container_width=True)
-            st.write(teks)
-        except:
-            st.write(msg_text)
-    elif isinstance(msg_text, str) and msg_text.startswith("SVG_CODE::"):
+    if isinstance(msg_text, str) and msg_text.startswith("SVG_CODE::"):
         try:
             svg_part = msg_text.split("SVG_CODE::")[1].split("||")[0]
             teks_part = msg_text.split("||")[1]
@@ -421,14 +481,11 @@ def tanya_hayden(q, mode="biasa"):
     for cubaan in range(3):
         try:
             if perlu_lukis(q):
-                p = q.lower()
-                for buang in ["lukis", "lukiskan", "buat gambar", "buat poster", "poster", "gambar", "imej", "image", "draw"]:
-                    p = p.replace(buang, "")
-                p = p.strip()
-                if not p: p = "kucing comel"
-                url_gambar = lukis_realistik(p)
-                jawapan_img = f"IMG_URL::{url_gambar}||Siap bos! Ni gambar realistik **{p}** 🎨"
-                return jawapan_img, "PELUKIS 🎨 - Realistik FLUX"
+                p = q.lower().replace("lukis","").replace("lukiskan","").replace("buat gambar","").replace("draw","").replace("gambar","").strip()
+                if not p: p = "kucing"
+                svg, jenis = lukis_svg(p)
+                jawapan_svg = f"SVG_CODE::{svg}||Siap bos! Ni **{jenis}** 🎨"
+                return jawapan_svg, "PELUKIS 🎨 - Hayden Sendiri (SVG)"
             if mode=="biasa":
                 j = cari_dalam_otak(q)
                 if j: return j, "OTAK HAYDEN 🧠"
@@ -484,7 +541,7 @@ else:
         if st.sidebar.button(label, key=f"recent_{r.get('id')}"):
             st.session_state.chat_biasa = r.get("chat", []); st.session_state.chat_id = r.get("id"); st.session_state.tajuk_chat = tajuk_papar; st.session_state.mode_chat = "biasa"; st.rerun()
 st.sidebar.write("---")
-st.sidebar.write(f"🧠 Otak: {len(load_otak())} soalan | 📚 Wikipedia | 📰 Berita | 🎨 Lukis Realistik")
+st.sidebar.write(f"🧠 Otak: {len(load_otak())} soalan | 📚 Wikipedia | 📰 Berita | 🎨 Lukis SVG")
 if IS_ADMIN:
     st.sidebar.write("---")
     st.sidebar.write("### 🔒 ADMIN")
@@ -532,7 +589,7 @@ else:
             else:
                 st.write(c.get("msg",""))
             if c.get("role")=="assistant" and c.get("sumber"): st.caption(f"Sumber: {c.get('sumber')}")
-    msg_b = st.chat_input("Tanya Hayden... Cuba: lukis kucing angkasawan")
+    msg_b = st.chat_input("Tanya Hayden... Cuba: lukis kucing")
     if msg_b:
         if not st.session_state.chat_biasa:
             st.session_state.tajuk_chat = buat_tajuk_auto(msg_b)
