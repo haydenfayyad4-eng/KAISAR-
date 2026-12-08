@@ -353,7 +353,7 @@ def nama_pelik_ke(nama):
     return ""
 
 # ===== AUTO LOGIN COOKIE =====
-if ADA_COOKIE and not st.session_state.profile_done and not st.session_state.cookie_dibaca:
+if ADA_COOKIE and not st.session_state.get("profile_one",False) and not st.session_state.get("cookie_baca",False):
     try:
         time.sleep(0.5)
         c_nama = cookie_mgr.get("hayden_nama")
