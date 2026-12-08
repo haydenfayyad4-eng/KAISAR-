@@ -536,12 +536,7 @@ def kesan_mode_auto(q):
     hw = ["karangan", "esei", "kerja sekolah", "homework", "matematik", "sains", "sejarah", "fizik", "kimia", "ajar aku"]
     for k in hw:
         if k in s: return "Cikgu 👨‍🏫"
-    manja = ["sedih", "nangis", "penat", "stress", "rindu", "sEh sorry, WhatsApp potong Part 4 tadi sebab panjang sangat! 😅
-
-Takpe, aku buat Part 4 jadi **2 bahagian kecil** - Part 4A dengan 4B.
-
-Tadi tu Part 4A terpotong kat tengah. Aku bagi balik Part 4A yang **pendek & confirm jalan** ni:
-
+    manja = ["sedih", "nangis", "penat", "stress", "rindu"]
 ```python
 # ===== PART 4A - API & SIDEBAR =====
 IS_ADMIN = st.session_state.nama_pengguna.lower().strip() in ADMIN_KOD
