@@ -1,3 +1,5 @@
 streamlit
 google-generativeai
 extra-streamlit-components
+flask
+flask-cors
