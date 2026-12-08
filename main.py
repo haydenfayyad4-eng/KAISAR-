@@ -537,7 +537,7 @@ def kesan_mode_auto(q):
     for k in hw:
         if k in s: return "Cikgu 👨‍🏫"
     manja = ["sedih", "nangis", "penat", "stress", "rindu"]
-```python
+    python
 # ===== PART 4A - API & SIDEBAR =====
 IS_ADMIN = st.session_state.nama_pengguna.lower().strip() in ADMIN_KOD
 if st.session_state.is_premium:
