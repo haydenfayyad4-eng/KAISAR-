@@ -242,7 +242,7 @@ def padam_cookie():
     except:
         pass
         if "profile_done" not in st.session_state:
-    st.session_state.profile_done = False
+           st.session_state.profile_done = False
 if "nama_pengguna" not in st.session_state:
     st.session_state.nama_pengguna = ""
 if "umur_pengguna" not in st.session_state:
