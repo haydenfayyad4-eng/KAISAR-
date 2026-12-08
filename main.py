@@ -87,13 +87,13 @@ def guna_kod(kod_input, nama):
     save_kod(semua)
     return True, "Ngam! Kod " + jenis + " dah aktif untuk " + str(hari) + " hari.", jenis
     def load_memory():
-    if not os.path.exists(FAIL_MEMORY):
-        return {}
-    try:
-        with open(FAIL_MEMORY, "r") as f:
-            return json.load(f)
-    except:
-        return {}
+       if not os.path.exists(FAIL_MEMORY):
+           return {}
+       try:
+           with open(FAIL_MEMORY, "r") as f:
+               return json.load(f)
+       except:
+           return {}
 def save_memory(d):
     with open(FAIL_MEMORY, "w") as f:
         json.dump(d, f)
